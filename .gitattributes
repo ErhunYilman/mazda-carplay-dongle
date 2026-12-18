@@ -1,0 +1,3 @@
+*.img binary
+*.webp binary
+*.sh text eol=lf

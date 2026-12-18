@@ -1,0 +1,30 @@
+#!/bin/bash
+# Builds dist/mazda-dongle-v<VERSION>.img from the vendor original plus src/.
+# Needs macOS with python3, swift, and squashfs tools (brew install squashfs).
+set -euo pipefail
+R="$(cd "$(dirname "$0")" && pwd)"; V="$(tr -d '[:space:]' < "$R/VERSION")"; . "$R/config.env"
+OUT="${1:-$R/dist/mazda-dongle-v$V.img}"; ORIG="$R/original-firmware/update.img"; T="$R/tools"; B="$(mktemp -d)"
+export PYTHONDONTWRITEBYTECODE=1
+[[ "$V" =~ ^[0-9]+$ ]] || { echo "VERSION must be a whole number, got: $V"; exit 1; }
+[[ "$NAME" =~ ^[A-Za-z0-9]{1,13}$ || "$NAME" =~ ^[A-Za-z0-9]{1,13}-[0-9A-F]{4}$ ]] || { echo "Unsafe NAME: $NAME (see config.env)"; exit 1; }
+(cd "$R/original-firmware" && shasum -a 256 -c update.img.sha256)
+[ ! -e "$OUT" ] || { echo "$OUT already exists. Raise the number in VERSION, or move that file away."; exit 1; }
+mkdir -p "$(dirname "$OUT")" "$B/x" "$B/s"
+python3 -I "$T/extract.py" "$T" "$ORIG" "$B/x" | tail -1
+unsquashfs -q -n -d "$B/fs" "$B/x/customer" >/dev/null 2>&1 || true   # only dev/console fails without root; it is re-added below
+[ -f "$B/fs/app/lyLink.sh" ] || { echo "could not unpack the original"; exit 1; }
+# splash + invisible overlay font
+swift "$T/fit.swift" "$R/src/design.webp" "$B/s" >/dev/null; python3 -I "$T/topng.py" "$B/s" >/dev/null; python3 -I "$T/blankfont.py" "$B/fs/app/my.ttf" "$B/s/my.ttf"
+cp "$B"/s/{800x480,1024x480,768x884}.png "$B/fs/app/logo/"; cp "$B/s/my.ttf" "$B/fs/app/my.ttf"; chmod 755 "$B"/fs/app/logo/*.png "$B/fs/app/my.ttf"
+# name hook
+python3 -I - "$NAME" "$V" "$R/src/hook.sh" "$B/fs/app/lyLink.sh" <<'PY'
+import sys
+name,ver,hook,link=sys.argv[1:]; h=open(hook).read().replace('@NAME@',name).replace('@VERSION@',ver); s=open(link).read(); a='echo "WORKDIR=$WORKDIR"\n'
+assert s.count(a)==1; open(link,'w').write(s.replace(a,a+'\n'+h,1))
+PY
+sh -n "$B/fs/app/lyLink.sh"; echo "v$V" > "$B/fs/ota/www/lan/mzbuild.txt"; chmod 755 "$B/fs/ota/www/lan/mzbuild.txt"
+mksquashfs "$B/fs" "$B/customer" -comp xz -b 262144 -noappend -all-root -no-progress -no-xattrs -p "dev/console c 600 0 0 5 1" >/dev/null 2>&1
+python3 -I "$T/pack.py" "$T" "$ORIG" "$B/customer" "$OUT"
+cp "$B/s/preview-1280x480.png" "${OUT%.img}-preview.png"
+(cd "$(dirname "$OUT")" && shasum -a 256 "$(basename "$OUT")" | tee "$(basename "$OUT").sha256")
+echo "Built v$V (name: $NAME): $OUT"
