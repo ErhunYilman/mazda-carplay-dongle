@@ -1,11 +1,25 @@
 # Changelog
 
-## v6 - 2026-12-18
-First version that works, confirmed in the car.
-- Wi-Fi and Bluetooth name is `Mazda`.
-- New full-screen splash.
-- The dongle's name and build number no longer show on top of the splash.
-- Based on vendor firmware 26041414.2807.2.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
-## v1 to v5 - 2026-10-31
-Test builds, not kept. The test splash worked, but the rename did not: it edited `cf.db`, which does not hold the name.
+## [1.0.0] - 2026-12-18
+### Added
+- The dongle's settings page shows this project's version number.
+
+### Changed
+- New full-colour splash design.
+- Version numbers now have three parts. The earlier "v6" became `1.0.0-rc.1`.
+
+## [1.0.0-rc.1] - 2026-12-18
+Built and installed under the name "v6". First version that worked in the car.
+### Added
+- Wi-Fi and Bluetooth name `Mazda`.
+- Full-screen splash.
+
+### Removed
+- The dongle's name and build number on top of the splash.
+
+Based on vendor firmware 26041414.2807.2.
+
+[1.0.0]: https://github.com/ErhunYilman/mazda-carplay-dongle/releases/tag/v1.0.0
+[1.0.0-rc.1]: https://github.com/ErhunYilman/mazda-carplay-dongle/releases/tag/v1.0.0-rc.1
