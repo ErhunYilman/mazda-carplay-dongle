@@ -32,7 +32,7 @@ The numbers to the right go back to 0. A published version is never changed; a f
 ## Make a new version
 Building needs macOS with Python 3, Swift (Xcode command line tools) and `brew install squashfs`.
 
-1. Change something. Today that means `src/design.png` (splash, ideally 2560x960 or the same 8:3 shape; other shapes get black edges), `NAME` in `config.env`, or `src/hook.sh` (runs at startup). Adding other files to the firmware needs a step in `build.sh`. Commit each change on its own.
+1. Change something. Today that means `src/design.png` (splash, ideally 2560x960 or the same 8:3 shape; other shapes get black edges), `NAME` in `config.env`, or `src/hook.sh` (runs at startup). To add your own files to the firmware, drop them under `src/overlay/` at the path they should have on the dongle. Commit each change on its own.
 2. Raise the number in `VERSION` (for example 1.0.0 becomes 1.0.1) and add an entry to `CHANGELOG.md`.
 3. Run `./build.sh`. The image and a preview land in `dist/`.
 4. Join the dongle's Wi-Fi and run `./flash.sh dist/mazda-dongle-v1.0.1.img`.
@@ -69,6 +69,7 @@ Do not use "Online Update" on the dongle's settings page: it replaces our firmwa
 | Splash | `app/logo/*.png` | Made from `src/design.png`. The car uses `1024x480.png`, stretched to 1280x480 |
 | Dongle text | `app/my.ttf` | Every character is blank, so the name and build number are invisible |
 | Version | `ota/www/index.html`, `ota/www/lan/mzbuild.txt` | The settings page and a small text file show our version |
+| USB-rescue trigger | `ota/www/cgi-bin/fel.sh` (from `src/overlay/`) | Reboots the dongle into USB rescue mode on request; see [docs/recovery.md](docs/recovery.md) |
 
 **Name rule:** use no dash, or a dash followed by exactly 4 hex characters. `lylinkapp` builds a device address from the part after the dash, so `Mazda-CarPlay` would produce an invalid one. `build.sh` refuses unsafe names.
 

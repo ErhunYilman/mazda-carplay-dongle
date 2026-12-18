@@ -9,8 +9,8 @@ Build our own custom software for this dongle, with new features, and replace th
 ## Current state
 _Last updated: 2026-12-18_
 
-- **Installed on the dongle:** 1.0.0, read back over Wi-Fi on 2026-12-18.
-- **Latest release:** 1.0.0. Work happens on `main`.
+- **Installed on the dongle:** 1.0.0. **1.1.0 built but not flashed** (adds the USB-rescue trigger).
+- **Latest release:** 1.0.0 (GitHub). 1.1.0 built locally; release it only after the rescue flow is confirmed on the dongle.
 - **Phase:** 1 released. Phase 2 (safe development) in progress: USB-rescue scripts written and documented; xfel build and a real backup/restore on the dongle not done yet.
 - **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
@@ -22,9 +22,10 @@ _Last updated: 2026-12-18_
 
 ### Next step
 1. Ask the owner how 1.0.0 did in the car.
-2. Phase 2, with the owner: set up USB rescue (FEL) and take a full flash backup, so there is a
-   way back if a flash stops the Wi-Fi. Steps and the rule are in `docs/recovery.md` and
-   `ROADMAP.md`. Do not flash anything riskier than a picture until this works.
+2. Phase 2: flash 1.1.0 (safe, Level-1 recoverable), then trigger FEL with
+   `http://192.168.1.101/cgi-bin/fel.sh?token=REBOOT-TO-FEL`, connect by USB, run
+   `tools/fel-backup.sh`, then do a restore drill. `xfel` is built at `/opt/homebrew/bin/xfel`.
+   Only after the drill works, flash anything riskier.
 3. Ask which features the owner wants first, and add them to `ROADMAP.md`.
 
 ## What this is
@@ -45,6 +46,7 @@ So far we changed a script, pictures, a font and a web page. The vendor's progra
 | `VERSION`, `config.env` | Version number and device name |
 | `src/hook.sh` | Added to `app/lyLink.sh`: sets the name, writes a startup report |
 | `src/design.png` | Splash source |
+| `src/overlay/` | Extra files added to the firmware at their served path (e.g. `ota/www/cgi-bin/fel.sh`) |
 | `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers (unpack/resize/pack); `tools/fel-backup.sh` and `tools/fel-restore.sh` for USB rescue |
 | `original-firmware/update.img` | Vendor original, the only way back. Never change or delete it |
 | `dist/` | Build output, not in Git. Released images are on GitHub |
@@ -91,6 +93,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-18: **Add USB-rescue trigger (1.1.0).** `src/overlay/ota/www/cgi-bin/fel.sh` reboots to FEL over Wi-Fi; `build.sh` now copies `src/overlay/`. Built, not flashed; FEL flag method not yet confirmed on our unit.
 - 2026-12-18: **Add USB-rescue scripts.** `tools/fel-backup.sh` / `fel-restore.sh` (xfel), recovery.md Level 2 now concrete. Not yet run on the dongle: needs xfel built and the dongle in FEL. No firmware change.
 - 2026-12-18: **Fix CI shell check.** It used `sh` (dash on CI) on bash scripts; now uses each script's shebang.
 - 2026-12-18: **Start safe development (phase 2).** Added recovery and hardware docs, contributing/security notes, issue/PR templates, CI checks and a `blobs/` backup slot. Researched comparable projects (notably CatPlay and its V851s port). No firmware change.

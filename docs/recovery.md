@@ -45,9 +45,13 @@ the owner:
    then watch for it with `xfel version` while powering it on.
 2. **Hardware test pads** inside the case (short during power-on). This needs opening the box; we
    would find the pads together.
-3. **A software trigger we add ourselves** — a safe, deliberate "reboot into FEL" built into our
-   own firmware and flashed the normal (Level 1) way, so we can drop into FEL over Wi-Fi without
-   opening the box. This is the preferred long-term route; it is a small future task.
+3. **A software trigger (built in, from 1.1.0, preferred)** — while on the dongle's Wi-Fi, open:
+   `http://192.168.1.101/cgi-bin/fel.sh?token=REBOOT-TO-FEL`
+   The dongle sets the chip's FEL flag and reboots into FEL after about 3 seconds, so you can drop
+   into FEL over Wi-Fi without opening the box. If the flag does not take on this unit, the dongle
+   just reboots normally (safe) and we fall back to option 1 or 2. The reboot is warm, so
+   Bluetooth may need a power cycle afterwards (known on this radio). To cancel FEL without
+   flashing: `xfel write32 0x07090108 0 && xfel reset`, or simply unplug and replug.
 
 **Backup (reads only, safe):** once `xfel version` sees the dongle:
 ```bash

@@ -29,6 +29,14 @@ import sys
 ver,page=sys.argv[1:]; s=open(page,encoding='utf-8',newline='').read(); a='si("fw_no", mData.appver);'
 assert s.count(a)==1; open(page,'w',encoding='utf-8',newline='').write(s.replace(a,f'si("fw_no", "{ver}");'))
 PY
+# overlay: our own extra files, copied onto the vendor tree at their served path
+if [ -d "$R/src/overlay" ]; then
+  ( cd "$R/src/overlay" && find . -type f ! -name '.DS_Store' ) | sed 's|^\./||' | while IFS= read -r rel; do
+    mkdir -p "$B/fs/$(dirname "$rel")"
+    cp "$R/src/overlay/$rel" "$B/fs/$rel"
+    case "$rel" in *.sh) chmod 755 "$B/fs/$rel" ;; esac
+  done
+fi
 sh -n "$B/fs/app/lyLink.sh"; echo "$V" > "$B/fs/ota/www/lan/mzbuild.txt"; chmod 755 "$B/fs/ota/www/lan/mzbuild.txt"
 mksquashfs "$B/fs" "$B/customer" -comp xz -b 262144 -noappend -all-root -no-progress -no-xattrs -p "dev/console c 600 0 0 5 1" >/dev/null 2>&1
 python3 -I "$T/pack.py" "$T" "$ORIG" "$B/customer" "$OUT"
