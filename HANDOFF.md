@@ -91,6 +91,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-18: **Fix CI shell check.** It used `sh` (dash on CI) on bash scripts; now uses each script's shebang.
 - 2026-12-18: **Start safe development (phase 2).** Added recovery and hardware docs, contributing/security notes, issue/PR templates, CI checks and a `blobs/` backup slot. Researched comparable projects (notably CatPlay and its V851s port). No firmware change.
 - 2026-12-18: **Set direction to custom software.** New `ROADMAP.md`; all instructions now aim at own software and features. No firmware change.
 - 2026-12-18: **Require handoff update in every commit.** Added this file, the commit check and the AI instructions. No firmware change.

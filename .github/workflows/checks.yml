@@ -13,8 +13,10 @@ jobs:
 
       - name: Shell syntax
         run: |
+          # check each script with the interpreter named in its shebang
           for f in build.sh flash.sh .githooks/pre-commit; do
-            echo "sh -n $f"; sh -n "$f"
+            shell=$(head -1 "$f" | sed -n 's|^#!\s*\(/[^ ]*\).*|\1|p')
+            echo "$shell -n $f"; "$shell" -n "$f"
           done
 
       - name: Shellcheck (errors only)
