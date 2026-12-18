@@ -9,8 +9,8 @@ Build our own custom software for this dongle, with new features, and replace th
 ## Current state
 _Last updated: 2026-12-18_
 
-- **Installed on the dongle:** 1.0.0. **1.1.0 built but not flashed** (adds the USB-rescue trigger).
-- **Latest release:** 1.0.0 (GitHub). 1.1.0 built locally; release it only after the rescue flow is confirmed on the dongle.
+- **Installed on the dongle:** 1.1.0, confirmed over Wi-Fi 2026-12-19 (version file, settings page, and the rescue endpoint `fel.sh` all respond).
+- **Latest release:** 1.1.0 (GitHub, Latest).
 - **Phase:** 1 released. Phase 2 (safe development) in progress: USB-rescue scripts written and documented; xfel build and a real backup/restore on the dongle not done yet.
 - **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
@@ -22,10 +22,10 @@ _Last updated: 2026-12-18_
 
 ### Next step
 1. Ask the owner how 1.0.0 did in the car.
-2. Phase 2: flash 1.1.0 (safe, Level-1 recoverable), then trigger FEL with
-   `http://192.168.1.101/cgi-bin/fel.sh?token=REBOOT-TO-FEL`, connect by USB, run
+2. Phase 2: trigger FEL with `http://192.168.1.101/cgi-bin/fel.sh?token=REBOOT-TO-FEL` (1.1.0 is
+   installed and the endpoint responds, but FEL has NOT been exercised yet), connect by USB, run
    `tools/fel-backup.sh`, then do a restore drill. `xfel` is built at `/opt/homebrew/bin/xfel`.
-   Only after the drill works, flash anything riskier.
+   Only after the drill works, flash anything riskier (e.g. changing the internal `2807`).
 3. Ask which features the owner wants first, and add them to `ROADMAP.md`.
 
 ## What this is
@@ -93,6 +93,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-19: **Release 1.1.0.** Flashed and confirmed over Wi-Fi (version + rescue endpoint live); published as Latest on GitHub. The FEL trigger itself has not been exercised yet.
 - 2026-12-19: **Reframe as our firmware.** Docs say the stock image is our base and we take no vendor updates; the internal `2807` stays only while the stock programs read it, and becomes ours once we replace them. USB rescue kept as the safety net for that work. No firmware change.
 - 2026-12-18: **Add USB-rescue trigger (1.1.0).** `src/overlay/ota/www/cgi-bin/fel.sh` reboots to FEL over Wi-Fi; `build.sh` now copies `src/overlay/`. Built, not flashed; FEL flag method not yet confirmed on our unit.
 - 2026-12-18: **Add USB-rescue scripts.** `tools/fel-backup.sh` / `fel-restore.sh` (xfel), recovery.md Level 2 now concrete. Not yet run on the dongle: needs xfel built and the dongle in FEL. No firmware change.
