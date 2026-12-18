@@ -14,7 +14,7 @@ python3 -I "$T/extract.py" "$T" "$ORIG" "$B/x" | tail -1
 unsquashfs -q -n -d "$B/fs" "$B/x/customer" >/dev/null 2>&1 || true   # only dev/console fails without root; it is re-added below
 [ -f "$B/fs/app/lyLink.sh" ] || { echo "could not unpack the original"; exit 1; }
 # splash + invisible overlay font
-swift "$T/fit.swift" "$R/src/design.webp" "$B/s" >/dev/null; python3 -I "$T/topng.py" "$B/s" >/dev/null; python3 -I "$T/blankfont.py" "$B/fs/app/my.ttf" "$B/s/my.ttf"
+swift "$T/fit.swift" "$R/src/design.png" "$B/s" >/dev/null; python3 -I "$T/topng.py" "$B/s" >/dev/null; python3 -I "$T/blankfont.py" "$B/fs/app/my.ttf" "$B/s/my.ttf"
 cp "$B"/s/{800x480,1024x480,768x884}.png "$B/fs/app/logo/"; cp "$B/s/my.ttf" "$B/fs/app/my.ttf"; chmod 755 "$B"/fs/app/logo/*.png "$B/fs/app/my.ttf"
 # name hook
 python3 -I - "$NAME" "$V" "$R/src/hook.sh" "$B/fs/app/lyLink.sh" <<'PY'

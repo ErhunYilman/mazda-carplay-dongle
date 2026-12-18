@@ -9,7 +9,7 @@ Ready-to-flash images are under **Releases**. Changes per version are in [CHANGE
 > Keep this repository private. It contains the vendor's firmware and third-party logos.
 
 ## Make a new version
-1. Change something: `src/design.webp` (splash, 1621x608 or the same 8:3 shape), `NAME` in `config.env`, or `src/hook.sh`. Commit each change on its own.
+1. Change something: `src/design.png` (splash, ideally 2560x960 or the same 8:3 shape; other shapes get black edges), `NAME` in `config.env`, or `src/hook.sh`. Commit each change on its own.
 2. Raise the number in `VERSION` (6 becomes 7) and add an entry to `CHANGELOG.md`.
 3. Run `./build.sh`. The image and a preview land in `dist/`.
 4. Join the dongle's Wi-Fi and run `./flash.sh dist/mazda-dongle-v7.img`.
@@ -39,7 +39,7 @@ Do not use "Online Update" on the dongle's settings page: it replaces the name, 
 | Part | File in the firmware | What we change |
 |---|---|---|
 | Name | `app/lyLink.sh` | `src/hook.sh` sets `WIFI_NAME`, `BT_NAME` and `PRODUCT_NAME` before the apps start |
-| Splash | `app/logo/*.png` | Made from `src/design.webp`. The car uses `1024x480.png`, stretched to 1280x480 |
+| Splash | `app/logo/*.png` | Made from `src/design.png`. The car uses `1024x480.png`, stretched to 1280x480 |
 | Dongle text | `app/my.ttf` | Every character is blank, so the name and build number are invisible |
 | Version marker | `ota/www/lan/mzbuild.txt` | Shows which version is installed |
 
