@@ -54,7 +54,7 @@ So far we changed a script, pictures, a font and a web page, and added our own (
 ## Rules
 1. **Every commit updates `HANDOFF.md`**: "Current state" when it changed, and always a line in "Commit log". `.githooks/pre-commit` refuses the commit otherwise. Turn the check on once per clone with `git config core.hooksPath .githooks`. Never bypass it with `--no-verify`.
 2. **Ask before flashing**, and flash only an image that was built and compared with the previous one. The owner has to unplug and replug the dongle afterwards.
-3. **Do not change `appver` in `app/system.json`.** The vendor's programs read the hardware model from its middle part (`26041414.2807.2`), so this holds for as long as we use them.
+3. **Do not change `appver` in `app/system.json` while the stock programs run.** They read the hardware model from its middle part (`2807`); it becomes ours to change once we replace them. Not an update concern — see README.
 4. **Keep the repository private.** It holds vendor firmware and third-party logos. Never commit serial numbers, MAC addresses or passwords.
 5. Never change a published release. Publish a new version instead.
 6. Short commit titles that say what the commit does (`Update splash design`, `Release 1.0.1`), one change per commit. The owner dislikes feature lists in titles.
@@ -93,6 +93,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-19: **Reframe as our firmware.** Docs say the stock image is our base and we take no vendor updates; the internal `2807` stays only while the stock programs read it, and becomes ours once we replace them. USB rescue kept as the safety net for that work. No firmware change.
 - 2026-12-18: **Add USB-rescue trigger (1.1.0).** `src/overlay/ota/www/cgi-bin/fel.sh` reboots to FEL over Wi-Fi; `build.sh` now copies `src/overlay/`. Built, not flashed; FEL flag method not yet confirmed on our unit.
 - 2026-12-18: **Add USB-rescue scripts.** `tools/fel-backup.sh` / `fel-restore.sh` (xfel), recovery.md Level 2 now concrete. Not yet run on the dongle: needs xfel built and the dongle in FEL. No firmware change.
 - 2026-12-18: **Fix CI shell check.** It used `sh` (dash on CI) on bash scripts; now uses each script's shebang.
