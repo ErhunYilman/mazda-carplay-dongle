@@ -7,11 +7,26 @@ The vendor's software gets replaced piece by piece, and the dongle has to keep w
 | Phase | What | Done when | Status |
 |---|---|---|---|
 | 1. Our look | Name, splash, hidden vendor text, version number | 1.0.0 released | Released, car test open |
-| 2. Safe development | A tested way back from a bad flash, and a way to look inside the running dongle | We can recover a dongle that no longer starts Wi-Fi, and read its files, logs and memory use | Not started |
+| 2. Safe development | A tested way back from a bad flash, and a way to look inside the running dongle | USB rescue works end to end (see below), and we can read the dongle's files, logs and free memory | In progress |
 | 3. First own program | Build our own program for the dongle and start it next to the vendor's | Our program runs after every restart without affecting CarPlay | Not started |
 | 4. Own settings page | Replace the vendor's web page | Our page covers the settings we need, and no longer offers vendor updates | Not started |
 | 5. New features | The owner's feature list | Set per feature | Waiting for the list |
 | 6. Replace vendor parts | Swap out vendor programs where that gives us something | Set per part | Not started |
+
+## Phase 2 in detail (current)
+Today our only safety net is reflashing through the dongle's own web page, which needs the Wi-Fi
+and that page to still start ([docs/recovery.md](docs/recovery.md), Level 1). That is fine for a
+picture, but not for our own software. Phase 2 builds the net below it, with the owner:
+
+1. **USB rescue (FEL).** Find how to put our dongle into the chip's USB rescue mode, confirm the
+   `xfel` tool sees it, take a **full backup of the flash chip** (into `blobs/`, see
+   [SECURITY.md](SECURITY.md)), then restore it and confirm the dongle still works.
+2. **A tested recovery drill.** Deliberately break a test build, recover it with the backup, and
+   write down exactly what worked.
+3. **A way to look inside.** Extend the startup report, or find a shell, so we can read files,
+   logs and free memory and RAM on the running dongle.
+
+Only after step 2 do we flash anything that could stop the Wi-Fi or the settings page.
 
 ## Features
 Chosen: none yet. The owner will decide.
@@ -35,3 +50,12 @@ Ideas to react to, **not agreed**:
 - Free memory, free space on `/mnt/UDISK`, and how fast the processor is in practice.
 - Whether a dongle that no longer starts Wi-Fi can be recovered over USB.
 - What `rcpservice` does exactly.
+- The flash type and size, and the exact FEL procedure for our unit.
+
+## Worth watching: CatPlay
+[CatPlay](https://github.com/catplay-labs/catplay) is an open-source CarPlay stack (a full rewrite,
+no vendor SDK) with a community [port to a sibling dongle](https://github.com/xulu1998/catplay-v851s)
+(LY2734, also Allwinner V851s + RTL8733BS) and a Mazda 3 listed as working. That is a different OEM
+model, so nothing is guaranteed to fit ours, but it is the most relevant reference for where this
+project could go: eventually our own system instead of the vendor's. Their recovery and FEL notes are
+a good starting point for phase 2. This is a direction to consider, not a decision.

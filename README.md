@@ -9,6 +9,13 @@ Our own firmware for a wireless CarPlay dongle (Model Z1, Allwinner V851s, proje
 
 Ready-to-flash images are under **Releases**. Changes per version are in [CHANGELOG.md](CHANGELOG.md).
 
+## Documentation
+- [ROADMAP.md](ROADMAP.md) — the goal, the phases and what is possible
+- [docs/recovery.md](docs/recovery.md) — how to get the dongle back if a flash goes wrong
+- [docs/hardware.md](docs/hardware.md) — what we know about this dongle
+- [CONTRIBUTING.md](CONTRIBUTING.md) — the rules for changes (people and AI)
+- [HANDOFF.md](HANDOFF.md) — full context for the next session
+
 > Keep this repository private. It contains the vendor's firmware and third-party logos.
 
 ## Version numbers

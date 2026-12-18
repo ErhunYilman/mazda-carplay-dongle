@@ -1,0 +1,31 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax
+        run: |
+          for f in build.sh flash.sh .githooks/pre-commit; do
+            echo "sh -n $f"; sh -n "$f"
+          done
+
+      - name: Shellcheck (errors only)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y shellcheck
+          shellcheck --severity=error build.sh flash.sh .githooks/pre-commit
+
+      - name: Python syntax
+        run: python3 -m py_compile tools/*.py
+
+      - name: Repo rules
+        run: |
+          test -f HANDOFF.md || { echo "HANDOFF.md missing"; exit 1; }
+          test -x .githooks/pre-commit || { echo "pre-commit hook not executable"; exit 1; }

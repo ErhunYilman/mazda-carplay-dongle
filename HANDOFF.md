@@ -11,7 +11,7 @@ _Last updated: 2026-12-18_
 
 - **Installed on the dongle:** 1.0.0, read back over Wi-Fi on 2026-12-18.
 - **Latest release:** 1.0.0. Work happens on `main`.
-- **Phase:** 1 (our look) is released. Phase 2 (safe development) has not started.
+- **Phase:** 1 (our look) released. Phase 2 (safe development) in progress: repo set up for it; USB rescue not yet proven.
 - **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
 
@@ -22,8 +22,10 @@ _Last updated: 2026-12-18_
 
 ### Next step
 1. Ask the owner how 1.0.0 did in the car.
-2. Ask which features the owner wants first, and put them in `ROADMAP.md`.
-3. Propose how to do phase 2. Find a tested way to recover the dongle before flashing anything riskier than 1.0.0.
+2. Phase 2, with the owner: set up USB rescue (FEL) and take a full flash backup, so there is a
+   way back if a flash stops the Wi-Fi. Steps and the rule are in `docs/recovery.md` and
+   `ROADMAP.md`. Do not flash anything riskier than a picture until this works.
+3. Ask which features the owner wants first, and add them to `ROADMAP.md`.
 
 ## What this is
 The owner's own wireless CarPlay dongle (Model Z1, Allwinner V851s, Tina Linux, project `ly2807`), used in a Mazda. We unpack the vendor's update file, change or add files, pack it again and upload it through the dongle's update page.
@@ -35,6 +37,11 @@ So far we changed a script, pictures, a font and a web page. The vendor's progra
 | File | Purpose |
 |---|---|
 | `ROADMAP.md` | Goal, phases, features, what is possible and what is unknown |
+| `docs/recovery.md` | How to recover the dongle; the rule for what is safe to flash |
+| `docs/hardware.md` | What we know about this dongle (confirmed vs assumed) |
+| `CONTRIBUTING.md`, `SECURITY.md` | The rules, and privacy for this private repo |
+| `.github/`, `.githooks/` | Issue/PR templates, CI checks, the commit check |
+| `blobs/` | Per-device files like a flash backup; not in git |
 | `VERSION`, `config.env` | Version number and device name |
 | `src/hook.sh` | Added to `app/lyLink.sh`: sets the name, writes a startup report |
 | `src/design.png` | Splash source |
@@ -73,6 +80,9 @@ Confirmed from the dongle's own report, or by reading the programs:
 - **`update` in `id=host`:** 0 is idle, 1 and 2 are busy, 3 means ready for a replug. At 3 the dongle is waiting in recovery mode, with white LEDs.
 - **"Online Update"** on the settings page installs the vendor's version over ours.
 - `id=logcat` output is encrypted and of no use.
+- **Recovery today** is only the web-UI reflash (`docs/recovery.md`, Level 1). The deeper USB
+  rescue is not set up yet, so a flash that kills the Wi-Fi would currently be unrecoverable
+  without it. This is the phase 2 job.
 
 ## What did not work
 - Five test builds (v1 to v5) tried to rename the dongle by editing `/mnt/UDISK/cf.db`. That file does not exist on this dongle, and the name was never stored there.
@@ -81,6 +91,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-18: **Start safe development (phase 2).** Added recovery and hardware docs, contributing/security notes, issue/PR templates, CI checks and a `blobs/` backup slot. Researched comparable projects (notably CatPlay and its V851s port). No firmware change.
 - 2026-12-18: **Set direction to custom software.** New `ROADMAP.md`; all instructions now aim at own software and features. No firmware change.
 - 2026-12-18: **Require handoff update in every commit.** Added this file, the commit check and the AI instructions. No firmware change.
 - 2026-12-18: **Release 1.0.0.** Flashed and read back over Wi-Fi.
