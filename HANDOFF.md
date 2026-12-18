@@ -11,7 +11,7 @@ _Last updated: 2026-12-18_
 
 - **Installed on the dongle:** 1.0.0, read back over Wi-Fi on 2026-12-18.
 - **Latest release:** 1.0.0. Work happens on `main`.
-- **Phase:** 1 (our look) released. Phase 2 (safe development) in progress: repo set up for it; USB rescue not yet proven.
+- **Phase:** 1 released. Phase 2 (safe development) in progress: USB-rescue scripts written and documented; xfel build and a real backup/restore on the dongle not done yet.
 - **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
 
@@ -45,7 +45,7 @@ So far we changed a script, pictures, a font and a web page. The vendor's progra
 | `VERSION`, `config.env` | Version number and device name |
 | `src/hook.sh` | Added to `app/lyLink.sh`: sets the name, writes a startup report |
 | `src/design.png` | Splash source |
-| `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers for unpacking, resizing and packing |
+| `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers (unpack/resize/pack); `tools/fel-backup.sh` and `tools/fel-restore.sh` for USB rescue |
 | `original-firmware/update.img` | Vendor original, the only way back. Never change or delete it |
 | `dist/` | Build output, not in Git. Released images are on GitHub |
 
@@ -91,6 +91,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-18: **Add USB-rescue scripts.** `tools/fel-backup.sh` / `fel-restore.sh` (xfel), recovery.md Level 2 now concrete. Not yet run on the dongle: needs xfel built and the dongle in FEL. No firmware change.
 - 2026-12-18: **Fix CI shell check.** It used `sh` (dash on CI) on bash scripts; now uses each script's shebang.
 - 2026-12-18: **Start safe development (phase 2).** Added recovery and hardware docs, contributing/security notes, issue/PR templates, CI checks and a `blobs/` backup slot. Researched comparable projects (notably CatPlay and its V851s port). No firmware change.
 - 2026-12-18: **Set direction to custom software.** New `ROADMAP.md`; all instructions now aim at own software and features. No firmware change.

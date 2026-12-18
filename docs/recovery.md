@@ -26,20 +26,43 @@ the ability to do it again.
 **Level 1 fails if** a bad build stops the Wi-Fi or the web server from starting. Then the
 page never loads and there is nothing to upload to.
 
-### Level 2 — USB rescue (FEL) *(not set up yet — this is the phase 2 job)*
-Allwinner chips like this one have a rescue mode built into the chip itself, called **FEL**.
-In FEL the chip waits for a computer over USB, below the bootloader, so it can rescue a dongle
-whose own software no longer starts. The host tool is [`xfel`](https://github.com/xboot/xfel).
+### Level 2 — USB rescue (FEL) *(being set up — phase 2)*
+Allwinner chips like this one have a rescue mode built into the chip itself, called **FEL**. In
+FEL the chip waits for a computer over USB, below the bootloader, so it can rescue a dongle whose
+own software no longer starts. The host tool is [`xfel`](https://github.com/xboot/xfel).
 
-We have **not** confirmed any of this on our dongle yet. Before we rely on it we must, with the
-owner:
-1. Find how to enter FEL on our unit (a button or test pads inside, or a software trigger).
-2. Confirm `xfel` sees it.
-3. Take a **full backup of the flash chip** and keep it safe (the only true way back, because it
-   includes the parts the vendor update file never touches).
-4. Restore that backup and confirm the dongle still works.
+**Tool.** Build xfel once on the Mac (needs `libusb`, already installed):
+```bash
+git clone --depth 1 https://github.com/xboot/xfel
+cd xfel && make && cp xfel /opt/homebrew/bin/
+xfel version      # should print AWUSBFEX ... when a dongle is in FEL
+```
 
-Until all four are done, treat Level 1 as our only safety net.
+**Entering FEL on our dongle — not yet confirmed.** We keep the factory bootloader and recovery
+partition, so the factory routes should still work. Options, least invasive first, to try with
+the owner:
+1. **Power-cycle timing / a button**, if the case has one. Connect the dongle to the Mac by USB,
+   then watch for it with `xfel version` while powering it on.
+2. **Hardware test pads** inside the case (short during power-on). This needs opening the box; we
+   would find the pads together.
+3. **A software trigger we add ourselves** — a safe, deliberate "reboot into FEL" built into our
+   own firmware and flashed the normal (Level 1) way, so we can drop into FEL over Wi-Fi without
+   opening the box. This is the preferred long-term route; it is a small future task.
+
+**Backup (reads only, safe):** once `xfel version` sees the dongle:
+```bash
+tools/fel-backup.sh         # full chip -> blobs/factory-flash-<date>.bin, read twice and compared
+```
+Keep a second copy of that file somewhere safe. It is the only complete way back.
+
+**Restore (writes the whole chip):**
+```bash
+tools/fel-restore.sh blobs/factory-flash-<date>.bin
+```
+It checks the backup, asks you to confirm, writes, then reads back and compares.
+
+**Not proven yet:** we have not entered FEL, taken a backup, or tested a restore on this unit.
+Until the restore drill has worked once, Level 1 is still our real safety net.
 
 ## The rule for safe development
 **Do not flash anything that could stop the Wi-Fi or the settings page from starting until
