@@ -1,0 +1,14 @@
+#!/bin/sh
+# Refuses a commit that does not update HANDOFF.md.
+# Turn on once per clone: git config core.hooksPath .githooks
+git diff --cached --quiet && exit 0   # nothing staged, e.g. only rewording the last commit
+
+stop() {
+	echo "Commit refused: $1" >&2
+	echo "Update \"Current state\" if it changed, add a line to \"Commit log\", then: git add HANDOFF.md" >&2
+	exit 1
+}
+git cat-file -e :HANDOFF.md 2>/dev/null || stop "HANDOFF.md is missing."
+# only blank space does not count as an update
+git diff --cached -w --ignore-blank-lines -- HANDOFF.md | grep -q '^@@' || stop "HANDOFF.md was not updated."
+exit 0

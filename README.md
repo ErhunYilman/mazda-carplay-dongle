@@ -26,12 +26,18 @@ The numbers to the right go back to 0. A published version is never changed; a f
 4. Join the dongle's Wi-Fi and run `./flash.sh dist/mazda-dongle-v1.0.1.img`.
 5. Once it works, commit, tag and publish:
    ```bash
-   git add VERSION CHANGELOG.md
+   git add VERSION CHANGELOG.md HANDOFF.md
    git commit -m "Release 1.0.1"
    git tag -a v1.0.1 -m "v1.0.1"
    git push origin main v1.0.1
    gh release create v1.0.1 dist/mazda-dongle-v1.0.1.img dist/mazda-dongle-v1.0.1.img.sha256 --verify-tag --title "1.0.1" --notes "What changed"
    ```
+
+### Every commit updates the handoff
+[HANDOFF.md](HANDOFF.md) tells the next person or AI session where things stand. A commit without an update to it is refused. Turn this check on once after cloning:
+```bash
+git config core.hooksPath .githooks
+```
 
 ### Commit messages
 - Say what the commit does, as an instruction: `Update splash design`, `Change device name`, `Fix flash script timeout`.

@@ -1,3 +1,4 @@
 *.img binary
 *.png binary
 *.sh text eol=lf
+.githooks/* text eol=lf
