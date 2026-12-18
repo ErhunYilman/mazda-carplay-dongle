@@ -5,7 +5,7 @@ set -euo pipefail
 R="$(cd "$(dirname "$0")" && pwd)"; V="$(tr -d '[:space:]' < "$R/VERSION")"; . "$R/config.env"
 OUT="${1:-$R/dist/mazda-dongle-v$V.img}"; ORIG="$R/original-firmware/update.img"; T="$R/tools"; B="$(mktemp -d)"
 export PYTHONDONTWRITEBYTECODE=1
-[[ "$V" =~ ^[0-9]+$ ]] || { echo "VERSION must be a whole number, got: $V"; exit 1; }
+[[ "$V" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]] || { echo "VERSION must look like 1.0.0, got: $V"; exit 1; }
 [[ "$NAME" =~ ^[A-Za-z0-9]{1,13}$ || "$NAME" =~ ^[A-Za-z0-9]{1,13}-[0-9A-F]{4}$ ]] || { echo "Unsafe NAME: $NAME (see config.env)"; exit 1; }
 (cd "$R/original-firmware" && shasum -a 256 -c update.img.sha256)
 [ ! -e "$OUT" ] || { echo "$OUT already exists. Raise the number in VERSION, or move that file away."; exit 1; }
@@ -22,7 +22,14 @@ import sys
 name,ver,hook,link=sys.argv[1:]; h=open(hook).read().replace('@NAME@',name).replace('@VERSION@',ver); s=open(link).read(); a='echo "WORKDIR=$WORKDIR"\n'
 assert s.count(a)==1; open(link,'w').write(s.replace(a,a+'\n'+h,1))
 PY
-sh -n "$B/fs/app/lyLink.sh"; echo "v$V" > "$B/fs/ota/www/lan/mzbuild.txt"; chmod 755 "$B/fs/ota/www/lan/mzbuild.txt"
+# version shown on the dongle's settings page. "appver" in app/system.json must stay as it is:
+# its middle part (2807) is the hardware model, which the programs depend on.
+python3 -I - "$V" "$B/fs/ota/www/index.html" <<'PY'
+import sys
+ver,page=sys.argv[1:]; s=open(page,encoding='utf-8',newline='').read(); a='si("fw_no", mData.appver);'
+assert s.count(a)==1; open(page,'w',encoding='utf-8',newline='').write(s.replace(a,f'si("fw_no", "{ver}");'))
+PY
+sh -n "$B/fs/app/lyLink.sh"; echo "$V" > "$B/fs/ota/www/lan/mzbuild.txt"; chmod 755 "$B/fs/ota/www/lan/mzbuild.txt"
 mksquashfs "$B/fs" "$B/customer" -comp xz -b 262144 -noappend -all-root -no-progress -no-xattrs -p "dev/console c 600 0 0 5 1" >/dev/null 2>&1
 python3 -I "$T/pack.py" "$T" "$ORIG" "$B/customer" "$OUT"
 cp "$B/s/preview-1280x480.png" "${OUT%.img}-preview.png"
