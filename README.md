@@ -1,6 +1,6 @@
 # Mazda CarPlay dongle
 
-Our own firmware for a wireless CarPlay dongle (Model Z1, Allwinner V851s, project `ly2807`). The goal is fully custom software with new features, built up step by step from the vendor's firmware.
+Our own firmware for a wireless CarPlay dongle (Model Z1, Allwinner V851s, project `ly2807`). It started from the dongle's stock image, which is now **our base** — we don't take vendor updates. The goal is fully custom software with new features, built up from there.
 
 **Now, in 1.0.0:** the dongle is called **Mazda**, has its own full-screen splash, and no longer shows the vendor's text on it.
 **Next:** a safe way to develop and recover, our first own program, our own settings page, then new features. See [ROADMAP.md](ROADMAP.md).
@@ -16,7 +16,7 @@ Ready-to-flash images are under **Releases**. Changes per version are in [CHANGE
 - [CONTRIBUTING.md](CONTRIBUTING.md) — the rules for changes (people and AI)
 - [HANDOFF.md](HANDOFF.md) — full context for the next session
 
-> Keep this repository private. It contains the vendor's firmware and third-party logos.
+> Keep this repository private. It contains the stock firmware we started from and third-party logos.
 
 ## Version numbers
 This project uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
@@ -73,7 +73,7 @@ Do not use "Online Update" on the dongle's settings page: it replaces our firmwa
 
 **Name rule:** use no dash, or a dash followed by exactly 4 hex characters. `lylinkapp` builds a device address from the part after the dash, so `Mazda-CarPlay` would produce an invalid one. `build.sh` refuses unsafe names.
 
-**Vendor version:** the original calls itself `26041414.2807.2` (build date, hardware model, region). It stays in `app/system.json`, because the programs read the model from it. Only the number on the settings page is ours.
+**The internal model code `26041414.2807.2`.** This is ours to change, with one catch: the **stock programs we still run** (`lylinkapp`, `raaservice`, `lyhostapd`, the settings CGI) read the middle part, `2807`, as the dongle's hardware model and branch on it (LEDs, resolutions, CarPlay handling). So while those programs are still in place, `2807` must stay in `app/system.json` or they misbehave. The version **we** show (settings page, releases) is already `1.x`. Once we replace those programs (the roadmap), nothing reads `2807` and the internal number becomes fully ours too. This is a runtime dependency, not anything to do with vendor updates.
 
 **Image format:** `update.img` is a 45-byte MD5 line plus a cpio archive (`sw-description`, `customer`, `kernel`). `customer` is an xz SquashFS of at most 4,366,336 bytes. There is no signature check.
 

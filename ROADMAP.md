@@ -1,8 +1,8 @@
 # Roadmap
 
-**Goal:** turn this dongle into our own product, with our own software and new features. 1.0.0 is the starting point: the vendor's software with our name and look.
+**Goal:** turn this dongle into our own product, with our own software and new features. We started from the dongle's stock image — it is our base, and we do not take vendor updates. 1.0.0 is the starting point: that base with our name and look.
 
-The vendor's software gets replaced piece by piece, and the dongle has to keep working in the car after every release. The phases are a proposal. The owner decides the order and the features.
+The stock programs get replaced piece by piece, and the dongle has to keep working in the car after every release. One milestone rides on that: once our own code replaces the stock programs, nothing reads the internal model code `2807` any more, so the dongle can report our version (`1.x`) internally too, not just on the settings page. The phases are a proposal. The owner decides the order and the features.
 
 | Phase | What | Done when | Status |
 |---|---|---|---|

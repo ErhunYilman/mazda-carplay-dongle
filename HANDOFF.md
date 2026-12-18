@@ -29,9 +29,9 @@ _Last updated: 2026-12-18_
 3. Ask which features the owner wants first, and add them to `ROADMAP.md`.
 
 ## What this is
-The owner's own wireless CarPlay dongle (Model Z1, Allwinner V851s, Tina Linux, project `ly2807`), used in a Mazda. We unpack the vendor's update file, change or add files, pack it again and upload it through the dongle's update page.
+The owner's own wireless CarPlay dongle (Model Z1, Allwinner V851s, Tina Linux, project `ly2807`), used in a Mazda. We started from the dongle's stock image — it is **our base now, and we do not take vendor updates**. The build unpacks that base, adds or changes files, packs it again and uploads it through the dongle's update page.
 
-So far we changed a script, pictures, a font and a web page. The vendor's programs are still the originals. That is where 1.0.0 stands, not a rule: adding our own programs and replacing theirs is the plan.
+So far we changed a script, pictures, a font and a web page, and added our own (the rescue trigger). The stock **programs** are still in place; replacing them with our own is the plan. One thing waits on that: the internal model code `2807` in `app/system.json` stays only because those stock programs read it as the hardware model (see README). It becomes fully ours once we replace them.
 
 `README.md` covers building, flashing, restoring and version numbers. Do not repeat that here.
 
@@ -48,7 +48,7 @@ So far we changed a script, pictures, a font and a web page. The vendor's progra
 | `src/design.png` | Splash source |
 | `src/overlay/` | Extra files added to the firmware at their served path (e.g. `ota/www/cgi-bin/fel.sh`) |
 | `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers (unpack/resize/pack); `tools/fel-backup.sh` and `tools/fel-restore.sh` for USB rescue |
-| `original-firmware/update.img` | Vendor original, the only way back. Never change or delete it |
+| `original-firmware/update.img` | Our firmware base (the stock image we started from); also the deepest restore. Never delete it |
 | `dist/` | Build output, not in Git. Released images are on GitHub |
 
 ## Rules
