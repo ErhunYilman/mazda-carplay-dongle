@@ -1,5 +1,7 @@
 # Changelog
 
+What changed in each firmware version. Plans are in [ROADMAP.md](ROADMAP.md).
+
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0] - 2026-12-18

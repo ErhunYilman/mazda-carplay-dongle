@@ -1,6 +1,9 @@
-# Mazda CarPlay dongle firmware
+# Mazda CarPlay dongle
 
-Custom firmware for a wireless CarPlay dongle (Model Z1, Allwinner V851s, project `ly2807`): it shows up as **Mazda**, with a full-screen Mazda-style splash and none of the dongle's own text on top.
+Our own firmware for a wireless CarPlay dongle (Model Z1, Allwinner V851s, project `ly2807`). The goal is fully custom software with new features, built up step by step from the vendor's firmware.
+
+**Now, in 1.0.0:** the dongle is called **Mazda**, has its own full-screen splash, and no longer shows the vendor's text on it.
+**Next:** a safe way to develop and recover, our first own program, our own settings page, then new features. See [ROADMAP.md](ROADMAP.md).
 
 ![Splash](docs/splash.png)
 
@@ -13,14 +16,16 @@ This project uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH
 
 | Raise | When | Example |
 |---|---|---|
-| MAJOR | Phones have to pair again, or the vendor firmware underneath changes | New device name |
-| MINOR | The dongle does something new or behaves differently | Show the dongle's own text again |
+| MAJOR | Phones have to pair again, an existing feature goes away, or the base underneath changes | New device name, replacing a core vendor program |
+| MINOR | A new feature, or the dongle behaves differently | Our own settings page |
 | PATCH | Only pictures or small fixes | New splash |
 
 The numbers to the right go back to 0. A published version is never changed; a fix gets a new number. Test builds get a suffix, such as `1.1.0-rc.1`.
 
 ## Make a new version
-1. Change something: `src/design.png` (splash, ideally 2560x960 or the same 8:3 shape; other shapes get black edges), `NAME` in `config.env`, or `src/hook.sh`. Commit each change on its own.
+Building needs macOS with Python 3, Swift (Xcode command line tools) and `brew install squashfs`.
+
+1. Change something. Today that means `src/design.png` (splash, ideally 2560x960 or the same 8:3 shape; other shapes get black edges), `NAME` in `config.env`, or `src/hook.sh` (runs at startup). Adding other files to the firmware needs a step in `build.sh`. Commit each change on its own.
 2. Raise the number in `VERSION` (for example 1.0.0 becomes 1.0.1) and add an entry to `CHANGELOG.md`.
 3. Run `./build.sh`. The image and a preview land in `dist/`.
 4. Join the dongle's Wi-Fi and run `./flash.sh dist/mazda-dongle-v1.0.1.img`.
@@ -45,14 +50,12 @@ git config core.hooksPath .githooks
 - One change per commit. Only the version bump is called `Release X.Y.Z`.
 - Details of a version belong in `CHANGELOG.md` and the GitHub release, not in the commit title.
 
-Building needs macOS with Python 3, Swift (Xcode command line tools) and `brew install squashfs`.
-
 ## Go back to the original
 Join the dongle's Wi-Fi and run `./flash.sh original-firmware/update.img`. Updates only write the `boot` and `customer` partitions, so this works as long as the dongle's web page still loads.
 
-Do not use "Online Update" on the dongle's settings page: it replaces the name, splash and font.
+Do not use "Online Update" on the dongle's settings page: it replaces our firmware with the vendor's.
 
-## How it works
+## How it works today
 | Part | File in the firmware | What we change |
 |---|---|---|
 | Name | `app/lyLink.sh` | `src/hook.sh` sets `WIFI_NAME`, `BT_NAME` and `PRODUCT_NAME` before the apps start |

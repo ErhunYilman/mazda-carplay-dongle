@@ -3,11 +3,16 @@
 Read this first. It holds what you need to continue without the earlier conversations.
 **Every commit must update this file** (see "Rules"). Keep it true and short: correct or remove old statements instead of only adding new ones.
 
+## Goal
+Build our own custom software for this dongle, with new features, and replace the vendor's parts step by step. 1.0.0 only changed the name and look, and is the starting point. The phases, ideas and open questions are in `ROADMAP.md`.
+
 ## Current state
 _Last updated: 2026-12-18_
 
 - **Installed on the dongle:** 1.0.0, read back over Wi-Fi on 2026-12-18.
 - **Latest release:** 1.0.0. Work happens on `main`.
+- **Phase:** 1 (our look) is released. Phase 2 (safe development) has not started.
+- **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
 
 ### Not confirmed yet
@@ -16,15 +21,20 @@ _Last updated: 2026-12-18_
 - Bluetooth address: `id=host` gave `"bt": null` after flashing 1.0.0. The same happened after an earlier flash and it came back later. `btapp` was running as `-NMazda`.
 
 ### Next step
-Ask the owner how 1.0.0 did in the car. No other work is planned.
+1. Ask the owner how 1.0.0 did in the car.
+2. Ask which features the owner wants first, and put them in `ROADMAP.md`.
+3. Propose how to do phase 2. Find a tested way to recover the dongle before flashing anything riskier than 1.0.0.
 
 ## What this is
-Custom firmware for the owner's wireless CarPlay dongle (Model Z1, Allwinner V851s, Tina Linux, project `ly2807`), used in a Mazda with a 1280x480 screen. We modify the vendor's update file and upload it through the dongle's own update page. The vendor's programs are never changed, only scripts, pictures, a font and a web page.
+The owner's own wireless CarPlay dongle (Model Z1, Allwinner V851s, Tina Linux, project `ly2807`), used in a Mazda. We unpack the vendor's update file, change or add files, pack it again and upload it through the dongle's update page.
+
+So far we changed a script, pictures, a font and a web page. The vendor's programs are still the originals. That is where 1.0.0 stands, not a rule: adding our own programs and replacing theirs is the plan.
 
 `README.md` covers building, flashing, restoring and version numbers. Do not repeat that here.
 
 | File | Purpose |
 |---|---|
+| `ROADMAP.md` | Goal, phases, features, what is possible and what is unknown |
 | `VERSION`, `config.env` | Version number and device name |
 | `src/hook.sh` | Added to `app/lyLink.sh`: sets the name, writes a startup report |
 | `src/design.png` | Splash source |
@@ -35,23 +45,28 @@ Custom firmware for the owner's wireless CarPlay dongle (Model Z1, Allwinner V85
 ## Rules
 1. **Every commit updates `HANDOFF.md`**: "Current state" when it changed, and always a line in "Commit log". `.githooks/pre-commit` refuses the commit otherwise. Turn the check on once per clone with `git config core.hooksPath .githooks`. Never bypass it with `--no-verify`.
 2. **Ask before flashing**, and flash only an image that was built and compared with the previous one. The owner has to unplug and replug the dongle afterwards.
-3. **Do not change `appver` in `app/system.json`.** The programs read the hardware model from its middle part (`26041414.2807.2`).
+3. **Do not change `appver` in `app/system.json`.** The vendor's programs read the hardware model from its middle part (`26041414.2807.2`), so this holds for as long as we use them.
 4. **Keep the repository private.** It holds vendor firmware and third-party logos. Never commit serial numbers, MAC addresses or passwords.
 5. Never change a published release. Publish a new version instead.
 6. Short commit titles that say what the commit does (`Update splash design`, `Release 1.0.1`), one change per commit. The owner dislikes feature lists in titles.
 7. Explain things to the owner in plain language.
+8. Keep CarPlay working after every release. Add our own parts next to the vendor's first, and replace them only when ours works.
 
 ## How the dongle works
 Confirmed from the dongle's own report, or by reading the programs:
-- **Boot:** `/etc/profile` sets `PRODUCT_NAME`, `BT_NAME` and `WIFI_NAME` to the stored name plus an id (`AIBox-BT-2D14`). `/sbin/ly_boot.sh` then copies our `app/lyLink.sh` to `/tmp` and runs it, and that starts everything else. The system partition is not in the update file, so we cannot change it.
+- **Boot:** `/etc/profile` sets `PRODUCT_NAME`, `BT_NAME` and `WIFI_NAME` to the stored name plus an id (`AIBox-BT-2D14`). `/sbin/ly_boot.sh` then copies our `app/lyLink.sh` to `/tmp` and runs it, and that starts everything else. The system partition is not in the update file, so for now we work around it (see `ROADMAP.md`).
 - **Name:** the hotspot, Bluetooth, the settings page and CarPlay all take it from those three variables, so they must match.
 - **Name format:** `lylinkapp` builds a device address from the 4 characters after the last dash. Without a dash it uses a valid built-in address. A dash followed by anything other than 4 hex characters gives an invalid address.
 - **Splash:** the dongle picks a file by screen shape and scales it. This car uses `1024x480.png`, stretched to 1280x480, so `tools/fit.swift` squeezes the design to compensate.
 - **Text on the splash:** name and build number are drawn with `app/my.ttf`. All its characters are blank, which hides any other text drawn with it too. `color` in `system.json` has no effect in the program we could check.
 - **Settings page:** served from `/tmp/ota/www`, where files from our `ota/www/lan/` also appear. That is how the version file and startup report can be read.
+- **Own programs:** they must be built for 32-bit ARM (hard float) with the musl C library. The vendor used GCC 6.4.1 from OpenWrt/Linaro. We have not built one yet.
+- **Authentication chip:** the programs talk to Apple's authentication chip over I2C (`/dev/i2c-*`). CarPlay needs it.
 - **Main CarPlay program:** `rcpservice` sits in the packed file `app/lylink`. We have not looked inside. What we say about it is inferred from `raaservice`, the Android Auto program.
 
 ## Limits and pitfalls
+- **Recovery:** if the dongle's Wi-Fi page loads, the original can be flashed back. If it does not load, we have no tested way back. Anything that can stop Wi-Fi or the startup script from working is therefore risky until phase 2 is done.
+- **No shell:** we have no login or live view of the dongle. The startup report (`src/hook.sh`) is the only way to look inside.
 - **Space:** the `customer` part may be at most 4,366,336 bytes. 1.0.0 leaves 4,096. A busier splash needs fewer colours (`COLOURS` in `tools/topng.py`). `tools/pack.py` stops if it is too big.
 - **Memory:** the logos are copied to RAM at startup, so keep the PNGs compressed.
 - **Network:** the owner's wired network also uses `192.168.1.x`. Always use `curl --interface en0`. The Mac tends to hop back to the home Wi-Fi.
@@ -66,6 +81,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-18: **Set direction to custom software.** New `ROADMAP.md`; all instructions now aim at own software and features. No firmware change.
 - 2026-12-18: **Require handoff update in every commit.** Added this file, the commit check and the AI instructions. No firmware change.
 - 2026-12-18: **Release 1.0.0.** Flashed and read back over Wi-Fi.
 - 2026-12-18: **Adopt semantic versioning.** Settings page shows our version. The old "v6" became `1.0.0-rc.1`.

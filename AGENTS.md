@@ -1,5 +1,7 @@
 # Project instructions
 
-Read `HANDOFF.md` and `CLAUDE.md` before doing anything. The rules in both apply to every AI tool.
+The goal is our own custom software and new features on this dongle. Version 1.0.0 is the starting point.
 
-Every commit must update `HANDOFF.md`. Run `git config core.hooksPath .githooks` once per clone to turn on the check, and never bypass it.
+Read `CLAUDE.md`, `HANDOFF.md` and `ROADMAP.md` before doing anything. The rules in them apply to every AI tool.
+
+Every commit must update `HANDOFF.md`. Run `git config core.hooksPath .githooks` once per clone to turn on the check, and never bypass it. Ask the owner before flashing the dongle.
