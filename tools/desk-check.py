@@ -34,7 +34,10 @@ def check_image(img, name):
         check(True, 'container checksums')
         check(len(e1['customer']) <= MAX, 'size', f"{len(e1['customer'])} of {MAX} bytes")
         check(e1['kernel'] == e0['kernel'] and e1['sw-description'] == e0['sw-description'], 'kernel and update manifest are unchanged')
-        check(not f0.keys() - f1.keys(), 'nothing from the base is missing', ', '.join(sorted(f0.keys() - f1.keys())))
+        rm = {l.strip() for l in (R / 'src/remove.txt').read_text().splitlines() if l.strip() and not l.startswith('#')} if (R / 'src/remove.txt').is_file() else set()
+        missing = f0.keys() - f1.keys()
+        check(not missing - rm, 'nothing unexpected is missing from the base', ', '.join(sorted(missing - rm)))
+        check(not rm - (f0.keys() - f1.keys()), 'declared removals were actually removed', ', '.join(sorted(rm - (f0.keys() - f1.keys()))))
         changed = sorted(k for k in f0.keys() & f1.keys() if f0[k].read_bytes() != f1[k].read_bytes())
         progs = [k for k in changed if f0[k].read_bytes()[:4] == b'\x7fELF']
         check(not progs, 'stock programs are unchanged', ', '.join(progs))

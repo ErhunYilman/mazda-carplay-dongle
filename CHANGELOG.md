@@ -4,6 +4,23 @@ What changed in each firmware version. Plans are in [ROADMAP.md](ROADMAP.md).
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+Our own software: the cloud part is now ours and points nowhere outside the dongle.
+### Changed
+- Replaced the vendor's Alibaba Cloud module with our own **Mazda OTA** (`js/cpbox.js`). The update
+  check now reads a local manifest on the dongle (`lan/mzota.json`), so it contacts no outside
+  server and reports "up to date" until we point it at our own. The settings page's problem-report
+  form no longer uploads device logs or anything you type to the vendor's cloud.
+### Removed
+- The Alibaba Cloud OSS SDK (`js/aliyun-oss-sdk.min.js`, ~536 KB) — only the vendor's cloud upload
+  used it.
+- Settings-page translations we don't ship (kept: English and Simplified Chinese).
+- Together this frees ~553 KB in the app partition, which previously had ~4 KB spare.
+
+_Not flashed. The vendor CarPlay/Android-Auto programs are untouched. The access key still sits,
+unused, inside the settings-page binary `index.cgi`; removing it means editing that binary and is
+deferred (see HANDOFF)._
+
 ## [1.1.1] - 2026-12-29
 ### Fixed
 - Black on the dongle's own screens (splash and menus) is now sent as true black. It was sent as

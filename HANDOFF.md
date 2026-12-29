@@ -11,7 +11,8 @@ _Last updated: 2026-12-29_
 
 - **Installed on the dongle:** 1.1.0, confirmed over Wi-Fi 2026-12-19 (version file, settings page, and the rescue endpoint `fel.sh` all respond).
 - **Latest release:** 1.1.1 (GitHub, Latest), true black on the dongle's own screens. Released at the owner's request before it was confirmed on the dongle; ask whether it has been flashed.
-- **Phase:** 1 released. Phase 2 (safe development) in progress: USB-rescue scripts written and documented; xfel build and a real backup/restore on the dongle not done yet.
+- **Phase:** 1 released. Phase 2 (safe development) in progress. Phase 4 (own settings page) started: the cloud/OTA part is now ours — see next line.
+- **Mazda OTA (our cloud part):** the vendor's Alibaba Cloud module is replaced by our own `src/overlay/ota/www/js/cpbox.js`. It points nowhere outside the dongle (reads a local manifest `lan/mzota.json`), the problem-report form no longer uploads anything, and the Alibaba OSS SDK plus unused translations are removed via `src/remove.txt` (~553 KB freed). Written, **not flashed**, and not built into an image here (build needs macOS). The vendor CarPlay/Android-Auto programs are untouched.
 - **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
 
@@ -50,7 +51,8 @@ So far we changed a script, pictures, a font and a web page, and added our own (
 | `src/hook.sh` | Added to `app/lyLink.sh`: sets the name, writes a startup report |
 | `src/black.sh` | Added to `app/lyLink.sh`: makes black true black on the dongle's own screens |
 | `src/design.png` | Splash source |
-| `src/overlay/` | Extra files added to the firmware at their served path (e.g. `ota/www/cgi-bin/fel.sh`) |
+| `src/overlay/` | Extra files added to the firmware at their served path (e.g. `ota/www/cgi-bin/fel.sh`, our `ota/www/js/cpbox.js` = Mazda OTA, `ota/www/lan/mzota.json`) |
+| `src/remove.txt` | Vendor files dropped from our build (served paths); read by `build.sh` and `desk-check.py` |
 | `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers (unpack/resize/pack); `tools/fel-backup.sh` and `tools/fel-restore.sh` for USB rescue; `tools/desk-check.py` checks an image and the dongle without the car |
 | `original-firmware/update.img` | Our firmware base (the stock image we started from); also the deepest restore. Never delete it |
 | `dist/` | Build output, not in Git. Released images are on GitHub |
@@ -87,7 +89,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 - **Memory:** the logos are copied to RAM at startup, so keep the PNGs compressed.
 - **Network:** the owner's wired network also uses `192.168.1.x`. Always use `curl --interface en0`. The Mac tends to hop back to the home Wi-Fi.
 - **`update` in `id=host`:** 0 is idle, 1 and 2 are busy, 3 means ready for a replug. At 3 the dongle is waiting in recovery mode, with white LEDs.
-- **"Online Update"** on the settings page installs the vendor's version over ours.
+- **"Online Update"** on the settings page is now our Mazda OTA; it reads a local manifest and points nowhere outside the dongle, so it can no longer pull the vendor's version. (The vendor's version did exactly that.)
 - `id=logcat` output is encrypted and of no use.
 - **Recovery today** is only the web-UI reflash (`docs/recovery.md`, Level 1). The deeper USB
   rescue is not set up yet, so a flash that kills the Wi-Fi would currently be unrecoverable
@@ -100,6 +102,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-29: **Replace the vendor cloud with our own Mazda OTA.** `src/overlay/ota/www/js/cpbox.js` + `lan/mzota.json`, `src/remove.txt` drops the Alibaba OSS SDK and unused translations, build.sh drops the SDK `<script>` and rebrands the footer, desk-check honours `remove.txt`. Points nowhere outside the dongle; problem-report upload gone; ~553 KB freed. Verified the patch/removal logic against the unpacked vendor tree and that cpbox.js parses; NOT built into an image (needs macOS) and NOT flashed. The CarPlay/Android-Auto programs are untouched. The vendor access key still sits, unused, inside the `index.cgi` binary — removing it means editing that binary (our flash+read lifeline), deferred. Version number/milestone for this "1.0 of our software" is an open question with the owner (v1.0.0 and v1.1.0 are already published, so it can't simply reuse 1.0.0).
 - 2026-12-29: **Send true black (1.1.1).** `src/black.sh`, applied at startup; stock files unchanged. Checked by running the vendor's splash code off the dongle: black 16 before, 0 after. When doing that, set `PRODUCT_NAME`, or the code stops before stretching the splash. Released as 1.1.1, not confirmed on the dongle.
 - 2026-12-29: **Correct the splash findings.** The splash is not served from an old copy: that code is dead in this firmware. The real splash video can be made off the dongle. No firmware change.
 - 2026-12-29: **Add desk check for testing without the car.** `tools/desk-check.py` and `docs/testing.md`. Passes on the released 1.1.0 image; the dongle part was only tried against a fake dongle. No firmware change.

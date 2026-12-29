@@ -1,0 +1,16 @@
+# Vendor files removed from our build (one served path per line; blank lines and # comments ignored).
+# These are web-UI only (served from the app partition after Wi-Fi is up); none affect boot or CarPlay.
+# The Alibaba Cloud OSS SDK: only the vendor's cloud upload used it. Mazda OTA does not. (~536 KB)
+ota/www/js/aliyun-oss-sdk.min.js
+# Settings-page translations we don't ship. en-US (fallback) and zh-CN are kept.
+ota/www/lan/ar-SA.json
+ota/www/lan/de-DE.json
+ota/www/lan/es-ES.json
+ota/www/lan/fr-FR.json
+ota/www/lan/it-IT.json
+ota/www/lan/ja-JP.json
+ota/www/lan/ko-KR.json
+ota/www/lan/pl-PL.json
+ota/www/lan/pt-PT.json
+ota/www/lan/ru-RU.json
+ota/www/lan/zh-TW.json

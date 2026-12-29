@@ -36,6 +36,17 @@ import sys
 ver,page=sys.argv[1:]; s=open(page,encoding='utf-8',newline='').read(); a='si("fw_no", mData.appver);'
 assert s.count(a)==1; open(page,'w',encoding='utf-8',newline='').write(s.replace(a,f'si("fw_no", "{ver}");'))
 PY
+# Mazda OTA: drop the Alibaba Cloud SDK <script> include and rebrand the page footer.
+# Our src/overlay replaces js/cpbox.js with the Mazda OTA module (points nowhere outside the dongle).
+python3 -I - "$B/fs/ota/www/index.html" <<'PY'
+import sys
+page=sys.argv[1]; s=open(page,encoding='utf-8',newline='').read()
+a='\t<script src="/js/aliyun-oss-sdk.min.js"></script>\r\n'
+assert s.count(a)==1, 'aliyun sdk include not found'; s=s.replace(a,'',1)
+b='Copyright\u00a92020 - 2028'
+assert s.count(b)==1, 'footer not found'; s=s.replace(b,'Mazda OTA',1)
+open(page,'w',encoding='utf-8',newline='').write(s)
+PY
 # overlay: our own extra files, copied onto the vendor tree at their served path
 if [ -d "$R/src/overlay" ]; then
   ( cd "$R/src/overlay" && find . -type f ! -name '.DS_Store' ) | sed 's|^\./||' | while IFS= read -r rel; do
@@ -43,6 +54,13 @@ if [ -d "$R/src/overlay" ]; then
     cp "$R/src/overlay/$rel" "$B/fs/$rel"
     case "$rel" in *.sh) chmod 755 "$B/fs/$rel" ;; esac
   done
+fi
+# remove vendor files we no longer ship (src/remove.txt). Web-UI only; nothing that affects boot or CarPlay.
+if [ -f "$R/src/remove.txt" ]; then
+  while IFS= read -r rel; do
+    case "$rel" in ''|'#'*) continue ;; esac
+    [ -e "$B/fs/$rel" ] && rm -f "$B/fs/$rel" || { echo "remove.txt: not in the base: $rel"; exit 1; }
+  done < "$R/src/remove.txt"
 fi
 sh -n "$B/fs/app/lyLink.sh"; echo "$V" > "$B/fs/ota/www/lan/mzbuild.txt"; chmod 755 "$B/fs/ota/www/lan/mzbuild.txt"
 mksquashfs "$B/fs" "$B/customer" -comp xz -b 262144 -noappend -all-root -no-progress -no-xattrs -p "dev/console c 600 0 0 5 1" >/dev/null 2>&1
