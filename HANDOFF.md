@@ -7,7 +7,7 @@ Read this first. It holds what you need to continue without the earlier conversa
 Build our own custom software for this dongle, with new features, and replace the vendor's parts step by step. 1.0.0 only changed the name and look, and is the starting point. The phases, ideas and open questions are in `ROADMAP.md`.
 
 ## Current state
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-29_
 
 - **Installed on the dongle:** 1.1.0, confirmed over Wi-Fi 2026-12-19 (version file, settings page, and the rescue endpoint `fel.sh` all respond).
 - **Latest release:** 1.1.0 (GitHub, Latest).
@@ -16,7 +16,8 @@ _Last updated: 2026-12-18_
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
 
 ### Not confirmed yet
-- The 1.0.0 splash on the car's screen.
+- The 1.0.0 splash on the car's screen. The dongle may still send the 1.0.0-rc.1 splash from its own copy (`docs/testing.md`).
+- That CarPlay Simulator on a Mac cannot use the dongle. Read from the programs, not tried by cable.
 - That CarPlay connects. The owner has not reported on this for either version.
 - Bluetooth address: `id=host` gave `"bt": null` after flashing 1.0.0. The same happened after an earlier flash and it came back later. `btapp` was running as `-NMazda`.
 
@@ -39,6 +40,7 @@ So far we changed a script, pictures, a font and a web page, and added our own (
 |---|---|
 | `ROADMAP.md` | Goal, phases, features, what is possible and what is unknown |
 | `docs/recovery.md` | How to recover the dongle; the rule for what is safe to flash |
+| `docs/testing.md` | What can be tested without the car, and why a Mac cannot be the car's screen |
 | `docs/hardware.md` | What we know about this dongle (confirmed vs assumed) |
 | `CONTRIBUTING.md`, `SECURITY.md` | The rules, and privacy for this private repo |
 | `.github/`, `.githooks/` | Issue/PR templates, CI checks, the commit check |
@@ -47,7 +49,7 @@ So far we changed a script, pictures, a font and a web page, and added our own (
 | `src/hook.sh` | Added to `app/lyLink.sh`: sets the name, writes a startup report |
 | `src/design.png` | Splash source |
 | `src/overlay/` | Extra files added to the firmware at their served path (e.g. `ota/www/cgi-bin/fel.sh`) |
-| `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers (unpack/resize/pack); `tools/fel-backup.sh` and `tools/fel-restore.sh` for USB rescue |
+| `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers (unpack/resize/pack); `tools/fel-backup.sh` and `tools/fel-restore.sh` for USB rescue; `tools/desk-check.py` checks an image and the dongle without the car |
 | `original-firmware/update.img` | Our firmware base (the stock image we started from); also the deepest restore. Never delete it |
 | `dist/` | Build output, not in Git. Released images are on GitHub |
 
@@ -71,7 +73,9 @@ Confirmed from the dongle's own report, or by reading the programs:
 - **Settings page:** served from `/tmp/ota/www`, where files from our `ota/www/lan/` also appear. That is how the version file and startup report can be read.
 - **Own programs:** they must be built for 32-bit ARM (hard float) with the musl C library. The vendor used GCC 6.4.1 from OpenWrt/Linaro. We have not built one yet.
 - **Authentication chip:** the programs talk to Apple's authentication chip over I2C (`/dev/i2c-*`). CarPlay needs it.
-- **Main CarPlay program:** `rcpservice` sits in the packed file `app/lylink`. We have not looked inside. What we say about it is inferred from `raaservice`, the Android Auto program.
+- **Main CarPlay program:** `rcpservice` sits in the packed file `app/lylink`. It can be unpacked off the dongle by running the vendor's `lypack d app/lylink OUTDIR` in ARM emulation (`qemu-arm-static` with Alpine's armv7 musl, zlib and libstdc++). So far we read only its USB and splash code; the rest is inferred from `raaservice`.
+- **USB:** to the car the dongle is an iPhone (`iphone_*` gadget drivers), then it switches to USB host on the car's request.
+- **Splash copy:** `rcpservice` keeps the splash as video in `/mnt/UDISK/<w>x<h>-<id>.h264` and reuses it. With the name `Mazda` the id is always `0000`, so a new splash may not replace it.
 
 ## Limits and pitfalls
 - **Recovery:** if the dongle's Wi-Fi page loads, the original can be flashed back. If it does not load, we have no tested way back. Anything that can stop Wi-Fi or the startup script from working is therefore risky until phase 2 is done.
@@ -93,6 +97,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-29: **Add desk check for testing without the car.** `tools/desk-check.py` and `docs/testing.md`. Passes on the released 1.1.0 image; the dongle part was only tried against a fake dongle. Found that the splash may be served from an old copy. No firmware change.
 - 2026-12-19: **Release 1.1.0.** Flashed and confirmed over Wi-Fi (version + rescue endpoint live); published as Latest on GitHub. The FEL trigger itself has not been exercised yet.
 - 2026-12-19: **Reframe as our firmware.** Docs say the stock image is our base and we take no vendor updates; the internal `2807` stays only while the stock programs read it, and becomes ours once we replace them. USB rescue kept as the safety net for that work. No firmware change.
 - 2026-12-18: **Add USB-rescue trigger (1.1.0).** `src/overlay/ota/www/cgi-bin/fel.sh` reboots to FEL over Wi-Fi; `build.sh` now copies `src/overlay/`. Built, not flashed; FEL flag method not yet confirmed on our unit.
