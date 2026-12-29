@@ -36,13 +36,13 @@ import sys
 ver,page=sys.argv[1:]; s=open(page,encoding='utf-8',newline='').read(); a='si("fw_no", mData.appver);'
 assert s.count(a)==1; open(page,'w',encoding='utf-8',newline='').write(s.replace(a,f'si("fw_no", "{ver}");'))
 PY
-# Mazda OTA: drop the Alibaba Cloud SDK <script> include and rebrand the page footer.
+# Mazda OTA: drop the old cloud SDK <script> include and rebrand the page footer.
 # Our src/overlay replaces js/cpbox.js with the Mazda OTA module (points nowhere outside the dongle).
 python3 -I - "$B/fs/ota/www/index.html" <<'PY'
 import sys
 page=sys.argv[1]; s=open(page,encoding='utf-8',newline='').read()
 a='\t<script src="/js/aliyun-oss-sdk.min.js"></script>\r\n'
-assert s.count(a)==1, 'aliyun sdk include not found'; s=s.replace(a,'',1)
+assert s.count(a)==1, 'old cloud sdk include not found'; s=s.replace(a,'',1)
 b='Copyright\u00a92020 - 2028'
 assert s.count(b)==1, 'footer not found'; s=s.replace(b,'Mazda OTA',1)
 open(page,'w',encoding='utf-8',newline='').write(s)
@@ -54,6 +54,16 @@ if [ -d "$R/src/overlay" ]; then
     cp "$R/src/overlay/$rel" "$B/fs/$rel"
     case "$rel" in *.sh) chmod 755 "$B/fs/$rel" ;; esac
   done
+fi
+# rebrand the vendor's USB MTP product/serial strings (text config; USB ids are left untouched).
+if [ -f "$B/fs/app/mtpservice.conf" ]; then
+  python3 -I - "$B/fs/app/mtpservice.conf" <<'PY'
+import sys
+p=sys.argv[1]; s=open(p).read()
+for a,b in (('product "smartlinkBox"','product "Mazda"'),('serial "LY0123456789"','serial "MAZDA0000001"')):
+    if a in s: s=s.replace(a,b,1)
+open(p,'w').write(s)
+PY
 fi
 # remove vendor files we no longer ship (src/remove.txt). Web-UI only; nothing that affects boot or CarPlay.
 if [ -f "$R/src/remove.txt" ]; then

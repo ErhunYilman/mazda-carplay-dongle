@@ -1,9 +1,9 @@
 // Mazda OTA — our own over-the-air update module.
 //
-// This replaces the vendor's cloud module. The vendor version talked to Alibaba
-// Cloud (Aliyun OSS): it checked for firmware there and, from the settings page's
-// "problem report" form, uploaded the device logs and whatever you typed to the
-// vendor's bucket using an access key baked into the firmware.
+// This replaces the module the firmware shipped with, which talked to a third-party
+// cloud: it checked for firmware there and, from the settings page's "problem report"
+// form, uploaded the device logs and whatever you typed to that cloud using an access
+// key baked into the firmware.
 //
 // This version points nowhere outside the dongle. The update check reads a local
 // manifest (lan/mzota.json) served by the dongle itself, so by default it always
@@ -235,7 +235,7 @@ function lastedVer() {
 	return txt[3];
 }
 
-// Vendor Android-Auto certificate refresh fetched a file from the Alibaba bucket.
+// The old Android-Auto certificate refresh fetched a file from that cloud.
 // We are CarPlay-only here, so Mazda OTA does nothing.
 function aa_update() {
 	console.log("Mazda OTA: certificate refresh is off.");

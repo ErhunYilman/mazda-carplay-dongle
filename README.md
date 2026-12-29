@@ -74,7 +74,7 @@ offer real updates later, point `MAZDA_OTA_BASE` in that file at our own server.
 | Dongle text | `app/my.ttf` | Every character is blank, so the name and build number are invisible |
 | Version | `ota/www/index.html`, `ota/www/lan/mzbuild.txt` | The settings page and a small text file show our version |
 | USB-rescue trigger | `ota/www/cgi-bin/fel.sh` (from `src/overlay/`) | Reboots the dongle into USB rescue mode on request; see [docs/recovery.md](docs/recovery.md) |
-| Cloud / updates | `ota/www/js/cpbox.js` (from `src/overlay/`) | Our own **Mazda OTA**, replacing the vendor's Alibaba Cloud module. Points nowhere outside the dongle. The Alibaba OSS SDK and unused translations are removed via `src/remove.txt` |
+| Cloud / updates | `ota/www/js/cpbox.js` (from `src/overlay/`) | Our own **Mazda OTA**, replacing the cloud module the firmware shipped with. Points nowhere outside the dongle. The old cloud upload library and unused translations are removed via `src/remove.txt` |
 
 **Name rule:** use no dash, or a dash followed by exactly 4 hex characters. `lylinkapp` builds a device address from the part after the dash, so `Mazda-CarPlay` would produce an invalid one. `build.sh` refuses unsafe names.
 

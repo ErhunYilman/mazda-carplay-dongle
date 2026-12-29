@@ -1,6 +1,6 @@
 # Project instructions
 
-The goal is our own custom software and new features on this dongle, not just a changed name and picture. Version 1.0.0 is the starting point.
+The goal is our own custom software and new features on this dongle, not just a changed name and picture. The version line was reset (2026-12-29): 1.0.0 is our own software's first release — see HANDOFF.md.
 
 @HANDOFF.md
 @ROADMAP.md
