@@ -31,11 +31,17 @@ Additional Tools for Xcode). Expected: it stays on connecting. If a picture appe
 A real CarPlay head unit on a 12 V supply does work as a stand-in for the car in principle. It must
 support **wired** CarPlay; screens that only do wireless CarPlay cannot use the dongle.
 
-## The dongle keeps its own copy of the splash
-Read from `rcpservice`. The first time it needs a splash it turns the PNG into a video file,
-`/mnt/UDISK/<width>x<height>-<id>.h264`, and later starts reuse that file if it exists.
-- `<id>` is the part of the product name after the dash, or `0000` without a dash. For `Mazda` it is always `0000`.
-- Updates do not write `/mnt/UDISK`, and we found nothing in the update file that removes the copy after
-  a flash. The recovery system might; we cannot read it.
-- So a **new splash may not show after flashing**: the car can keep getting the one from 1.0.0-rc.1.
-  Not confirmed on the dongle. The startup report does not list these files yet.
+## Seeing the splash the dongle really sends
+The dongle's own splash code (`liblyx264.so`, inside the packed `app/lylink`) runs on a Linux computer under
+`qemu-arm-static`, with Alpine's armv7 musl, zlib and libstdc++ and a small stub for `liblog.so`.
+Calling `ly_startEncode2(1280, 480, 1024, 480, "26041414.2807.2", 0)` and then `ly_getH264data3(buffer)`
+gives the H.264 video for the car, made from the image's `logo/` and `my.ttf`. The unpacked libraries,
+`logo/`, `my.ttf` and `system.json` must sit beside the program. Done by hand so far; there is no script yet.
+
+What it showed for 1.1.0:
+- The splash fills the screen as designed and the dongle's own text is hidden. It does not move.
+- Black is sent as brightness 16 while the video is marked full range. A screen that follows the mark shows
+  dark grey instead of black. The stock splash does the same. Not checked on the car.
+
+**No old splash is kept.** `rcpservice` has code to reuse a splash video in `/mnt/UDISK`, but the function that
+should create it (`ly_png2yuv`) is empty in this firmware. The splash is made fresh from the image each time.
