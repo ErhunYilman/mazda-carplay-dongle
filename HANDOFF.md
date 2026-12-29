@@ -15,6 +15,8 @@ _Last updated: 2026-12-18_
 - **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
 
+- **Car-side feasibility (2026-12-29):** confirmed from the CarPlay programs (and a partial emulation run) how the dongle talks to a car: it poses as an iPhone, needs the car to swap USB roles, and then makes the car prove a **genuine Apple authentication chip** (the dongle is the verifier). So building our own "car" means a full CarPlay head unit with a real Apple chip — not worth it as a test rig. Cheapest real test is a wired-CarPlay bench stereo. Write-up: `docs/car-side.md`. This confirms what was previously only inferred about `rcpservice`/`libriap2.so`.
+
 ### Not confirmed yet
 - The 1.0.0 splash on the car's screen.
 - That CarPlay connects. The owner has not reported on this for either version.
@@ -93,6 +95,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-29: **Document car-side feasibility.** `docs/car-side.md`: what the dongle needs from a car (USB role-switch + a genuine Apple auth chip, which the dongle verifies), and why a cheap wired-CarPlay stereo beats building our own car. No firmware change.
 - 2026-12-19: **Release 1.1.0.** Flashed and confirmed over Wi-Fi (version + rescue endpoint live); published as Latest on GitHub. The FEL trigger itself has not been exercised yet.
 - 2026-12-19: **Reframe as our firmware.** Docs say the stock image is our base and we take no vendor updates; the internal `2807` stays only while the stock programs read it, and becomes ours once we replace them. USB rescue kept as the safety net for that work. No firmware change.
 - 2026-12-18: **Add USB-rescue trigger (1.1.0).** `src/overlay/ota/www/cgi-bin/fel.sh` reboots to FEL over Wi-Fi; `build.sh` now copies `src/overlay/`. Built, not flashed; FEL flag method not yet confirmed on our unit.
