@@ -62,7 +62,9 @@ git config core.hooksPath .githooks
 ## Go back to the original
 Join the dongle's Wi-Fi and run `./flash.sh original-firmware/update.img`. Updates only write the `boot` and `customer` partitions, so this works as long as the dongle's web page still loads.
 
-Do not use "Online Update" on the dongle's settings page: it replaces our firmware with the vendor's.
+The settings page's updater is now our own **Mazda OTA** (`ota/www/js/cpbox.js`), which reads a local
+manifest on the dongle and contacts no outside server, so it cannot pull the vendor's firmware. To
+offer real updates later, point `MAZDA_OTA_BASE` in that file at our own server.
 
 ## How it works today
 | Part | File in the firmware | What we change |
@@ -72,6 +74,7 @@ Do not use "Online Update" on the dongle's settings page: it replaces our firmwa
 | Dongle text | `app/my.ttf` | Every character is blank, so the name and build number are invisible |
 | Version | `ota/www/index.html`, `ota/www/lan/mzbuild.txt` | The settings page and a small text file show our version |
 | USB-rescue trigger | `ota/www/cgi-bin/fel.sh` (from `src/overlay/`) | Reboots the dongle into USB rescue mode on request; see [docs/recovery.md](docs/recovery.md) |
+| Cloud / updates | `ota/www/js/cpbox.js` (from `src/overlay/`) | Our own **Mazda OTA**, replacing the cloud module the firmware shipped with. Points nowhere outside the dongle. The old cloud upload library and unused translations are removed via `src/remove.txt` |
 
 **Name rule:** use no dash, or a dash followed by exactly 4 hex characters. `lylinkapp` builds a device address from the part after the dash, so `Mazda-CarPlay` would produce an invalid one. `build.sh` refuses unsafe names.
 
