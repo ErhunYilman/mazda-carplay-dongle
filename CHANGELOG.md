@@ -4,6 +4,11 @@ What changed in each firmware version. Plans are in [ROADMAP.md](ROADMAP.md).
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - Unreleased
+### Fixed
+- Black on the dongle's own screens (splash and menus) is now sent as true black. It was sent as
+  brightness 16 of 255, which can show as dark grey. The picture from the phone is not touched.
+
 ## [1.1.0] - 2026-12-18
 ### Added
 - USB-rescue trigger: `http://192.168.1.101/cgi-bin/fel.sh?token=REBOOT-TO-FEL` reboots the dongle

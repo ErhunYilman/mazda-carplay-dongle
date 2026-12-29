@@ -19,6 +19,7 @@ fi
 	echo "custom_name=[`fw_printenv -n custom_name 2>&1`]" >> $R
 	echo "ssid: `grep '^ssid=' /tmp/hostapd.conf 2>&1`" >> $R
 	echo "btapp: `ps | grep '[b]tapp'`" >> $R
+	echo "true black: `cat /tmp/mzblack 2>&1`" >> $R
 	echo "cf.db: `ls -la /mnt/UDISK/cf.db 2>&1`" >> $R
 	echo "name lines in system scripts:" >> $R
 	grep -rnE 'custom_name|(WIFI|BT|PRODUCT)_NAME=|lyLink\.sh' /etc /usr/bin/*.sh /usr/sbin/*.sh /sbin/*.sh /bin/*.sh 2>/dev/null | grep -v PASS | head -n 40 >> $R

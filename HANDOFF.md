@@ -7,15 +7,17 @@ Read this first. It holds what you need to continue without the earlier conversa
 Build our own custom software for this dongle, with new features, and replace the vendor's parts step by step. 1.0.0 only changed the name and look, and is the starting point. The phases, ideas and open questions are in `ROADMAP.md`.
 
 ## Current state
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-29_
 
 - **Installed on the dongle:** 1.1.0, confirmed over Wi-Fi 2026-12-19 (version file, settings page, and the rescue endpoint `fel.sh` all respond).
 - **Latest release:** 1.1.0 (GitHub, Latest).
+- **Built, not flashed or released:** 1.1.1, true black on the dongle's own screens.
 - **Phase:** 1 released. Phase 2 (safe development) in progress: USB-rescue scripts written and documented; xfel build and a real backup/restore on the dongle not done yet.
 - **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
 
 ### Not confirmed yet
+- 1.1.1 on the dongle: that `mzreport.txt` says `true black: applied` (the dongle's own `dd` and `wc` are untested), and that black looks black on the car's screen.
 - The 1.0.0 splash on the car's screen.
 - That CarPlay connects. The owner has not reported on this for either version.
 - Bluetooth address: `id=host` gave `"bt": null` after flashing 1.0.0. The same happened after an earlier flash and it came back later. `btapp` was running as `-NMazda`.
@@ -45,6 +47,7 @@ So far we changed a script, pictures, a font and a web page, and added our own (
 | `blobs/` | Per-device files like a flash backup; not in git |
 | `VERSION`, `config.env` | Version number and device name |
 | `src/hook.sh` | Added to `app/lyLink.sh`: sets the name, writes a startup report |
+| `src/black.sh` | Added to `app/lyLink.sh`: makes black true black on the dongle's own screens |
 | `src/design.png` | Splash source |
 | `src/overlay/` | Extra files added to the firmware at their served path (e.g. `ota/www/cgi-bin/fel.sh`) |
 | `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers (unpack/resize/pack); `tools/fel-backup.sh` and `tools/fel-restore.sh` for USB rescue |
@@ -67,6 +70,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 - **Name:** the hotspot, Bluetooth, the settings page and CarPlay all take it from those three variables, so they must match.
 - **Name format:** `lylinkapp` builds a device address from the 4 characters after the last dash. Without a dash it uses a valid built-in address. A dash followed by anything other than 4 hex characters gives an invalid address.
 - **Splash:** the dongle picks a file by screen shape and scales it. This car uses `1024x480.png`, stretched to 1280x480, so `tools/fit.swift` squeezes the design to compensate.
+- **Black level:** `liblyx264.so` (unpacked from `app/lylink` to `/tmp/app` at each start) turns the splash and menus into video. It labels them full range but converts with limited-range numbers, so black goes out as 16. `src/black.sh` corrects the numbers in the unpacked copy: one byte at 0x1d6d0 (the +16) and nine words at 0x1e078 (BT.601 coefficients, 8.24 fixed point; the fourth word is not a coefficient and stays the same). It changes the numbers rather than the label, because then black is black whether or not a screen obeys the label. From reading the programs, the phone's CarPlay picture does not go through this library.
 - **Text on the splash:** name and build number are drawn with `app/my.ttf`. All its characters are blank, which hides any other text drawn with it too. `color` in `system.json` has no effect in the program we could check.
 - **Settings page:** served from `/tmp/ota/www`, where files from our `ota/www/lan/` also appear. That is how the version file and startup report can be read.
 - **Own programs:** they must be built for 32-bit ARM (hard float) with the musl C library. The vendor used GCC 6.4.1 from OpenWrt/Linaro. We have not built one yet.
@@ -93,6 +97,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-29: **Send true black (1.1.1).** `src/black.sh`, applied at startup; stock files unchanged. Checked by running the vendor's splash code off the dongle: black 16 before, 0 after. When doing that, set `PRODUCT_NAME`, or the code stops before stretching the splash. Not flashed.
 - 2026-12-19: **Release 1.1.0.** Flashed and confirmed over Wi-Fi (version + rescue endpoint live); published as Latest on GitHub. The FEL trigger itself has not been exercised yet.
 - 2026-12-19: **Reframe as our firmware.** Docs say the stock image is our base and we take no vendor updates; the internal `2807` stays only while the stock programs read it, and becomes ours once we replace them. USB rescue kept as the safety net for that work. No firmware change.
 - 2026-12-18: **Add USB-rescue trigger (1.1.0).** `src/overlay/ota/www/cgi-bin/fel.sh` reboots to FEL over Wi-Fi; `build.sh` now copies `src/overlay/`. Built, not flashed; FEL flag method not yet confirmed on our unit.
