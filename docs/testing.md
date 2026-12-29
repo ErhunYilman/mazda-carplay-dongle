@@ -35,13 +35,15 @@ support **wired** CarPlay; screens that only do wireless CarPlay cannot use the 
 The dongle's own splash code (`liblyx264.so`, inside the packed `app/lylink`) runs on a Linux computer under
 `qemu-arm-static`, with Alpine's armv7 musl, zlib and libstdc++ and a small stub for `liblog.so`.
 Calling `ly_startEncode2(1280, 480, 1024, 480, "26041414.2807.2", 0)` and then `ly_getH264data3(buffer)`
-gives the H.264 video for the car, made from the image's `logo/` and `my.ttf`. The unpacked libraries,
+gives the H.264 video for the car, made from the image's `logo/` and `my.ttf`. Set `PRODUCT_NAME` first, or
+the code stops before stretching the splash. The unpacked libraries,
 `logo/`, `my.ttf` and `system.json` must sit beside the program. Done by hand so far; there is no script yet.
 
 What it showed for 1.1.0:
 - The splash fills the screen as designed and the dongle's own text is hidden. It does not move.
 - Black is sent as brightness 16 while the video is marked full range. A screen that follows the mark shows
   dark grey instead of black. The stock splash does the same. Not checked on the car.
+  1.1.1 sends black as 0 instead (`src/black.sh`).
 
 **No old splash is kept.** `rcpservice` has code to reuse a splash video in `/mnt/UDISK`, but the function that
 should create it (`ly_png2yuv`) is empty in this firmware. The splash is made fresh from the image each time.

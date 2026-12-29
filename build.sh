@@ -22,6 +22,13 @@ import sys
 name,ver,hook,link=sys.argv[1:]; h=open(hook).read().replace('@NAME@',name).replace('@VERSION@',ver); s=open(link).read(); a='echo "WORKDIR=$WORKDIR"\n'
 assert s.count(a)==1; open(link,'w').write(s.replace(a,a+'\n'+h,1))
 PY
+# true black on the dongle's own screens; the positions in black.sh only fit this exact vendor file
+echo "ed908d447decdadb5b6772f234a10a1d9169ead8066f14e5bab6175d534c85e6  $B/fs/app/lylink" | shasum -a 256 -c - >/dev/null || { echo "app/lylink changed: src/black.sh no longer fits"; exit 1; }
+python3 -I - "$V" "$R/src/black.sh" "$B/fs/app/lyLink.sh" <<'PY'
+import sys
+ver,add,link=sys.argv[1:]; h=open(add).read().replace('@VERSION@',ver); s=open(link).read(); a='lypack d $WORKDIR/lylink /tmp/app\n'
+assert s.count(a)==1; open(link,'w').write(s.replace(a,a+h,1))
+PY
 # version shown on the dongle's settings page. "appver" in app/system.json must stay as it is:
 # its middle part (2807) is the hardware model, which the programs depend on.
 python3 -I - "$V" "$B/fs/ota/www/index.html" <<'PY'

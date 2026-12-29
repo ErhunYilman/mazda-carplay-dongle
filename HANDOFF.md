@@ -10,12 +10,13 @@ Build our own custom software for this dongle, with new features, and replace th
 _Last updated: 2026-12-29_
 
 - **Installed on the dongle:** 1.1.0, confirmed over Wi-Fi 2026-12-19 (version file, settings page, and the rescue endpoint `fel.sh` all respond).
-- **Latest release:** 1.1.0 (GitHub, Latest).
+- **Latest release:** 1.1.1 (GitHub, Latest), true black on the dongle's own screens. Released at the owner's request before it was confirmed on the dongle; ask whether it has been flashed.
 - **Phase:** 1 released. Phase 2 (safe development) in progress: USB-rescue scripts written and documented; xfel build and a real backup/restore on the dongle not done yet.
 - **Features:** the owner wants new ones but has not chosen them yet.
 - **Confirmed in the car (1.0.0-rc.1):** name `Mazda`, splash shows, the dongle's own text is hidden.
 
 ### Not confirmed yet
+- 1.1.1 on the dongle: that `mzreport.txt` says `true black: applied` (the dongle's own `dd` and `wc` are untested), and that black looks black on the car's screen.
 - The 1.0.0 splash on the car's screen.
 - That CarPlay Simulator on a Mac cannot use the dongle. Read from the programs, not tried by cable.
 - That CarPlay connects. The owner has not reported on this for either version.
@@ -47,6 +48,7 @@ So far we changed a script, pictures, a font and a web page, and added our own (
 | `blobs/` | Per-device files like a flash backup; not in git |
 | `VERSION`, `config.env` | Version number and device name |
 | `src/hook.sh` | Added to `app/lyLink.sh`: sets the name, writes a startup report |
+| `src/black.sh` | Added to `app/lyLink.sh`: makes black true black on the dongle's own screens |
 | `src/design.png` | Splash source |
 | `src/overlay/` | Extra files added to the firmware at their served path (e.g. `ota/www/cgi-bin/fel.sh`) |
 | `build.sh`, `flash.sh`, `tools/` | Build, upload, and helpers (unpack/resize/pack); `tools/fel-backup.sh` and `tools/fel-restore.sh` for USB rescue; `tools/desk-check.py` checks an image and the dongle without the car |
@@ -69,13 +71,14 @@ Confirmed from the dongle's own report, or by reading the programs:
 - **Name:** the hotspot, Bluetooth, the settings page and CarPlay all take it from those three variables, so they must match.
 - **Name format:** `lylinkapp` builds a device address from the 4 characters after the last dash. Without a dash it uses a valid built-in address. A dash followed by anything other than 4 hex characters gives an invalid address.
 - **Splash:** the dongle picks a file by screen shape and scales it. This car uses `1024x480.png`, stretched to 1280x480, so `tools/fit.swift` squeezes the design to compensate.
+- **Black level:** `liblyx264.so` (unpacked from `app/lylink` to `/tmp/app` at each start) turns the splash and menus into video. It labels them full range but converts with limited-range numbers, so black goes out as 16. `src/black.sh` corrects the numbers in the unpacked copy: one byte at 0x1d6d0 (the +16) and nine words at 0x1e078 (BT.601 coefficients, 8.24 fixed point; the fourth word is not a coefficient and stays the same). It changes the numbers rather than the label, because then black is black whether or not a screen obeys the label. From reading the programs, the phone's CarPlay picture does not go through this library.
 - **Text on the splash:** name and build number are drawn with `app/my.ttf`. All its characters are blank, which hides any other text drawn with it too. `color` in `system.json` has no effect in the program we could check.
 - **Settings page:** served from `/tmp/ota/www`, where files from our `ota/www/lan/` also appear. That is how the version file and startup report can be read.
 - **Own programs:** they must be built for 32-bit ARM (hard float) with the musl C library. The vendor used GCC 6.4.1 from OpenWrt/Linaro. We have not built one yet.
 - **Authentication chip:** the programs talk to Apple's authentication chip over I2C (`/dev/i2c-*`). CarPlay needs it.
 - **Main CarPlay program:** `rcpservice` sits in the packed file `app/lylink`. It can be unpacked off the dongle by running the vendor's `lypack d app/lylink OUTDIR` in ARM emulation (`qemu-arm-static` with Alpine's armv7 musl, zlib and libstdc++). So far we read only its USB and splash code; the rest is inferred from `raaservice`.
 - **USB:** to the car the dongle is an iPhone (`iphone_*` gadget drivers), then it switches to USB host on the car's request.
-- **Splash video:** made fresh from the image at each start by `liblyx264.so`, which also runs off the dongle, so the real splash can be seen without the car (`docs/testing.md`). Black may look dark grey on the car's screen.
+- **Splash video:** made fresh from the image at each start by `liblyx264.so`, which also runs off the dongle, so the real splash can be seen without the car (`docs/testing.md`). Black is sent as true black since 1.1.1.
 
 ## Limits and pitfalls
 - **Recovery:** if the dongle's Wi-Fi page loads, the original can be flashed back. If it does not load, we have no tested way back. Anything that can stop Wi-Fi or the startup script from working is therefore risky until phase 2 is done.
@@ -97,6 +100,7 @@ Confirmed from the dongle's own report, or by reading the programs:
 
 ## Commit log
 Newest first, one line per commit: date, title, and anything the next session should know.
+- 2026-12-29: **Send true black (1.1.1).** `src/black.sh`, applied at startup; stock files unchanged. Checked by running the vendor's splash code off the dongle: black 16 before, 0 after. When doing that, set `PRODUCT_NAME`, or the code stops before stretching the splash. Released as 1.1.1, not confirmed on the dongle.
 - 2026-12-29: **Correct the splash findings.** The splash is not served from an old copy: that code is dead in this firmware. The real splash video can be made off the dongle. No firmware change.
 - 2026-12-29: **Add desk check for testing without the car.** `tools/desk-check.py` and `docs/testing.md`. Passes on the released 1.1.0 image; the dongle part was only tried against a fake dongle. No firmware change.
 - 2026-12-19: **Release 1.1.0.** Flashed and confirmed over Wi-Fi (version + rescue endpoint live); published as Latest on GitHub. The FEL trigger itself has not been exercised yet.
