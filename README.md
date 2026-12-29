@@ -12,6 +12,7 @@ Ready-to-flash images are under **Releases**. Changes per version are in [CHANGE
 ## Documentation
 - [ROADMAP.md](ROADMAP.md) — the goal, the phases and what is possible
 - [docs/recovery.md](docs/recovery.md) — how to get the dongle back if a flash goes wrong
+- [docs/testing.md](docs/testing.md) — what can be tested without the car
 - [docs/hardware.md](docs/hardware.md) — what we know about this dongle
 - [CONTRIBUTING.md](CONTRIBUTING.md) — the rules for changes (people and AI)
 - [HANDOFF.md](HANDOFF.md) — full context for the next session
@@ -35,6 +36,7 @@ Building needs macOS with Python 3, Swift (Xcode command line tools) and `brew i
 1. Change something. Today that means `src/design.png` (splash, ideally 2560x960 or the same 8:3 shape; other shapes get black edges), `NAME` in `config.env`, or `src/hook.sh` (runs at startup). To add your own files to the firmware, drop them under `src/overlay/` at the path they should have on the dongle. Commit each change on its own.
 2. Raise the number in `VERSION` (for example 1.0.0 becomes 1.0.1) and add an entry to `CHANGELOG.md`.
 3. Run `./build.sh`. The image and a preview land in `dist/`.
+   Check it with `tools/desk-check.py --image-only`.
 4. Join the dongle's Wi-Fi and run `./flash.sh dist/mazda-dongle-v1.0.1.img`.
 5. Once it works, commit, tag and publish:
    ```bash
